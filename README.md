@@ -47,3 +47,11 @@ the foundation first, require its released version and remove local replacements
 before releasing this module. Consumers install published versions normally and
 do not need sibling checkouts. See the foundation's docs/release.md for coordinated
 publication prerequisites. No module is published by local implementation work.
+
+
+Standalone native WebSocket demo: set BROADCAST_DEMO_PASSWORD (at least12 characters)
+and run `go run ./examples/websocket`, then open http://127.0.0.1:8080. Opaque
+HttpOnly-cookie login enables a separately authorized demo.send request, a correlated
+result and a foundation broadcast. It needs no database or framework application.
+`go run ./examples/sse` remains the independent SSE example. Both are single-process;
+no action/publication is automatically replayed after reconnect.
