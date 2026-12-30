@@ -78,12 +78,18 @@ func (s *subscription) watch() {
 }
 
 // Subscribe atomically validates and acknowledges exact in-process additions.
-func (s *subscription) Subscribe(ctx context.Context, channels ...string) error {
+func (s *subscription) Subscribe(ctx context.Context, channels ...string) (telemetryResult0 error) {
+	ctx, telemetryFinish := broadcast.StartOperation(ctx, s.fanout.options.Instrumentation, "subscribe", "internal")
+	defer telemetryFinish(&telemetryResult0)
+
 	return s.change(ctx, true, channels)
 }
 
 // Unsubscribe acknowledges removals and discards their queued events.
-func (s *subscription) Unsubscribe(ctx context.Context, channels ...string) error {
+func (s *subscription) Unsubscribe(ctx context.Context, channels ...string) (telemetryResult0 error) {
+	ctx, telemetryFinish := broadcast.StartOperation(ctx, s.fanout.options.Instrumentation, "unsubscribe", "internal")
+	defer telemetryFinish(&telemetryResult0)
+
 	return s.change(ctx, false, channels)
 }
 
@@ -125,7 +131,10 @@ func (s *subscription) change(ctx context.Context, add bool, channels []string) 
 
 // Receive returns independent Data to one caller, prioritizing terminal state.
 // Canceling this ctx leaves an otherwise healthy session usable.
-func (s *subscription) Receive(ctx context.Context) (broadcast.Event, error) {
+func (s *subscription) Receive(ctx context.Context) (telemetryResult0 broadcast.Event, telemetryResult1 error) {
+	ctx, telemetryFinish := broadcast.StartOperation(ctx, s.fanout.options.Instrumentation, "receive", "internal")
+	defer telemetryFinish(&telemetryResult1)
+
 	for {
 		if err := s.failure(); err != nil {
 			return broadcast.Event{}, err

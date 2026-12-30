@@ -60,7 +60,10 @@ func (f *Fanout) release() { f.gate <- struct{}{} }
 
 // Publish validates once, then admits independent encoded bytes to matching
 // bounded queues. Only an overflowing session terminates; publication proceeds.
-func (f *Fanout) Publish(ctx context.Context, e broadcast.Event) error {
+func (f *Fanout) Publish(ctx context.Context, e broadcast.Event) (telemetryResult0 error) {
+	ctx, telemetryFinish := broadcast.StartOperation(ctx, f.options.Instrumentation, "publish", "producer")
+	defer telemetryFinish(&telemetryResult0)
+
 	if f.closed.Load() {
 		return broadcast.ErrClosed
 	}
@@ -103,7 +106,10 @@ func (f *Fanout) Publish(ctx context.Context, e broadcast.Event) error {
 
 // Open creates an independently owned session. ctx is retained as its lifetime;
 // a separate operation budget bounds only admission to the in-memory registry.
-func (f *Fanout) Open(life context.Context) (broadcast.Subscription, error) {
+func (f *Fanout) Open(life context.Context) (telemetryResult0 broadcast.Subscription, telemetryResult1 error) {
+	life, telemetryFinish := broadcast.StartOperation(life, f.options.Instrumentation, "open", "internal")
+	defer telemetryFinish(&telemetryResult1)
+
 	if f.closed.Load() {
 		return nil, broadcast.ErrClosed
 	}
