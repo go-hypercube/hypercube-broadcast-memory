@@ -55,6 +55,3 @@ HttpOnly-cookie login enables a separately authorized demo.send request, a corre
 result and a foundation broadcast. It needs no database or framework application.
 `go run ./examples/sse` remains the independent SSE example. Both are single-process;
 no action/publication is automatically replayed after reconnect.
-
-Local CI compatibility: run `make ci-check` before pushing changes. See
-[local CI checks](docs/local-ci.md) for prerequisites, full tests, and logs.
